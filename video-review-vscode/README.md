@@ -1,0 +1,187 @@
+<div align="center">
+
+<img src="media/icon.png" width="112" height="112" alt="Video Review for AI" />
+
+# Video Review for AI
+
+**在 VS Code 或 Codex 桌面端审片，直接在画面上标出哪里要改**
+
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/guangjun.video-review-ai?style=flat-square&color=ef4444&label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=guangjun.video-review-ai)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/guangjun.video-review-ai?style=flat-square&color=3b82f6&label=Installs)](https://marketplace.visualstudio.com/items?itemName=guangjun.video-review-ai)
+[![GitHub Release](https://img.shields.io/github/v/release/guangjun5952/video-review-vscode?style=flat-square&color=22c55e)](https://github.com/guangjun5952/video-review-vscode/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-fbbf24.svg?style=flat-square)](LICENSE)
+
+[VS Code 商店安装](https://marketplace.visualstudio.com/items?itemName=guangjun.video-review-ai) · [下载 .vsix 安装包](https://github.com/guangjun5952/video-review-vscode/releases/latest) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/guangjun5952/video-review-vscode/issues)
+
+</div>
+
+---
+
+做 AI 视频（Remotion / FFmpeg / Claude Code / Codex）时，最费劲的一步往往不是写代码，而是**把修改意见准确说给 AI 听**——「第 4 秒半右边那张卡片往左挪一点」「开头慢了 4 帧」「整条片子 BGM 再压低 2dB」。来回切播放器、抄时间码、截图再贴对话框，改两轮就烦了。
+
+**Video Review for AI** 把整个审片台直接搬进 VS Code：点击视频文件即可有声播放、暂停画圈、写下精准时间点或全局意见，点一下就能把带**时间戳、参考帧号、坐标描述与高清标注截图路径**的 Markdown 提示词复制到剪贴板，直接粘给 AI 返修。
+
+<div align="center">
+  <img src="docs/demo.gif" width="100%" alt="Video Review for AI 实操演示：播放、画面标注、提交评论、复制提示词与一键清空撤销" />
+  <br />
+  <sub>实际操作演示：播放暂停 → 画面方框/箭头标注 → 提交意见生成时间线节点 → 一键复制给 AI → 一键清空与撤销</sub>
+</div>
+
+---
+
+## 在 Codex 桌面端审片（macOS）
+
+仓库提供独立的本地插件。需要 Git、Node.js 22 或更新版本和支持插件的 Codex CLI。安装 FFmpeg 后可通过 ffprobe 自动识别参考帧率。
+
+```bash
+git clone https://github.com/guangjun5952/video-review-vscode.git
+cd video-review-vscode
+codex plugin marketplace add "$PWD/codex"
+codex plugin add video-review@guangjun-local
+```
+
+保留克隆目录。在 Codex 本地对话里指定视频并说「打开审片台」。暂停画面、按 D 标注，点「添加评论」，看到「已保存」后回到对话说「按意见改」。推荐使用 H.264 + AAC 的 MP4，声音和画面依赖内置浏览器解码能力。
+
+插件通过本机回环地址提供视频预览，审片记录和截图按视频绝对路径存放在 `~/Library/Application Support/Codex-Video-Review/`。同一路径覆盖视频会沿用旧评论。要区分审片轮次，请为每版导出不同文件名。VS Code 和 Codex 的记录独立保存。
+
+## VS Code 安装方式
+
+### 方式一：VS Code 插件市场（推荐）
+
+在 VS Code 扩展栏直接搜索 **`Video Review for AI`** 或 **`guangjun.video-review-ai`** 安装，也可以在终端直接执行：
+
+```bash
+code --install-extension guangjun.video-review-ai
+```
+
+或点击直达商店页面：[Visual Studio Marketplace - Video Review for AI](https://marketplace.visualstudio.com/items?itemName=guangjun.video-review-ai)
+
+### 方式二：手动安装 `.vsix`（适用于 Cursor / Windsurf / 离线环境）
+
+1. 前往 [Releases 页面](https://github.com/guangjun5952/video-review-vscode/releases/latest) 下载最新的 `video-review-ai-*.vsix`。
+2. 在编辑器扩展面板右上角 `···` → 选择 **从 VSIX 安装...**（Install from VSIX...），选中下载的文件即可。
+
+---
+
+## 界面与核心功能
+
+### 1. 有声审片 + 全局与时间线双轨意见
+
+VS Code 内置的开源 Electron 内核默认无法解码 MP4 / MOV 中的 AAC 音轨（常见「有画面没声音」）。插件会自动调用本机 FFmpeg 提取自适应采样率的无损 PCM WAV 伴随音轨（12 分钟内 48kHz，超长视频自动切轻量 24kHz WAV）同步播放，兼容所有版本 FFmpeg 且支持零延迟逐帧定位。
+
+<img src="docs/preview-main.png" width="100%" alt="审片主界面：有声伴随音轨、全局意见、时间线节点与区间条" />
+
+- **🌐 全局修改意见**（按 `G` 切换）：记录整条视频的统一要求（如整体音量、全局字幕字号、配色基调），置顶展示并在导出提示词时优先列出。
+- **⏱ 时间点 / 时间区间意见**（`I` / `O` 设区间）：支持逐帧步进（`←` / `→`）精准定位到单帧，时间线上以琥珀金圆点与区间条直观呈现。
+- **🔄 二稿热重载 + 一键清空**：AI 重新渲染覆盖原视频后，播放器会自动刷新画面与音轨；进入新一轮审片时点击顶栏红色 **「一键清空」** 即可清空全部旧节点（支持 **6 秒内撤销**，也支持仅清空已解决节点）。
+
+---
+
+### 2. 画面矢量标注 + 自动合成高清参考图
+
+按 `D`（或点击「画面标注」）呼出悬浮工具栏，支持 **自由画笔、方框、圆圈、箭头、坐标标点** 与五色切换。
+
+<img src="docs/preview-annotate.png" width="100%" alt="画面矢量标注模式" />
+
+提交评论后，插件会自动把当前视频帧和你的圈画合成一张高清 PNG 参考图存到本地，并把图片绝对路径自动写入提示词——**多模态 AI（如 Claude Code、Codex、Cursor 等）可以直接读图看懂你圈的是哪里**。
+
+---
+
+### 3. 一键复制结构化 AI 修改提示词
+
+点击右下角 **「复制修改意见」**（`⌘ + Shift + C`）或 **「预览」**，即可得到按「全局意见 → 分时间点意见」排好序的结构化 Markdown，直接粘贴给 AI 执行返修：
+
+<img src="docs/preview-prompt.png" width="100%" alt="结构化 AI 提示词预览弹窗" />
+
+<details>
+<summary>展开查看生成的提示词示例</summary>
+
+```markdown
+请根据以下视频审片修改意见对视频进行修改：
+
+- 视频文件：`/Users/guangjun/Videos/AI_Workflow_Cut_v2.mp4`（AI_Workflow_Cut_v2.mp4）
+- 视频规格：1280×720 | 总时长 00:10.00（10.00s） | 参考帧率 30fps
+
+### 全局修改意见（共 1 条，适用于整条视频）
+
+1. `[音效]` 整体 BGM 再压低 2dB，所有底部字幕统一抬高 16px
+
+### 分时间点修改意见（共 2 条，按时间轴排序）
+
+1. **[00:04.60 - 00:06.40 | 4.60s - 6.40s / 第 138-192 帧]** `[动效]`
+   - 画面标注：方框圈选 画面右侧中部（范围 x:50%~94%, y:20%~73%）；箭头指向 画面中央（起点 x:38%, y:62% → 指向 x:57%, y:56%）
+   - 标注参考图：`/Users/.../annotated-frames/AI_Workflow_Cut_v2_00m04s60_c_ts_2.png`
+   - 修改意见：右侧白色卡片右边距偏窄，整体往左挪 28px，箭头处的波形动效加快 0.3s
+```
+
+</details>
+
+---
+
+## 有声播放依赖（FFmpeg）
+
+如需在 VS Code 中正常播放 MP4 / MOV 的 AAC 音轨，请确保本机已安装 FFmpeg：
+
+| 系统 | 安装命令 |
+| --- | --- |
+| **macOS** | `brew install ffmpeg` |
+| **Windows** | `winget install Gyan.FFmpeg`（或在设置 `videoReview.ffmpegPath` 中填入 `ffmpeg.exe` 路径） |
+| **Linux (Debian/Ubuntu)** | `sudo apt install ffmpeg` |
+
+> 如果视频本身使用 Opus / Vorbis / PCM 等开源音频编码，不装 FFmpeg 也能直接出声。
+
+---
+
+## 快捷键一览
+
+| 快捷键 | 功能 |
+| --- | --- |
+| `Space` | 播放 / 暂停 |
+| `←` / `→` | 逐帧后退 / 前进（按住 `Shift` 为 ±1 秒） |
+| `J` / `K` / `L` | 后退 2 秒 / 暂停 / 播放 |
+| `D` | 开启 / 退出画面标注模式 |
+| `1` ~ `5` | 标注模式下切换画笔 / 方框 / 圆圈 / 箭头 / 标点 |
+| `⌘ + Z` | 标注模式下撤销上一笔 |
+| `G` | 切换「全局意见」 / 「当前时间点」 |
+| `C` | 暂停并聚焦评论输入框 |
+| `I` / `O` | 设定评论入点 / 区间出点 |
+| `Shift + 点击画面` | 快速在画面上打坐标点 |
+| `⌘ + Enter` | 提交当前评论 |
+| `⌘ + Shift + C` | 一键复制全部修改意见 |
+| `R` | 手动刷新视频文件 |
+| `M` | 静音切换 |
+| `?` | 打开快捷键面板 |
+
+---
+
+## 主要配置项
+
+在 VS Code 设置中搜索 `videoReview` 可按习惯自定义：
+
+| 配置项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `videoReview.defaultFps` | `30` | 默认参考帧率（会优先自动识别视频实际帧率） |
+| `videoReview.defaultLayout` | `side` | 默认评论栏位置：`side`（右侧栏）/ `bottom`（底部栏） |
+| `videoReview.autoPauseOnType` | `true` | 在评论框打字时自动暂停视频并锁定当前时间点 |
+| `videoReview.includeFrameNumber` | `true` | 提示词中附带参考帧号 |
+| `videoReview.includeAbsolutePath` | `true` | 提示词中包含视频绝对路径 |
+| `videoReview.includeAnnotatedImage` | `true` | 提示词中附带标注合成截图路径 |
+| `videoReview.audioCompatMode` | `auto` | 伴随音轨兼容模式：`auto`（自动）/ `always`（始终）/ `off`（关闭） |
+| `videoReview.ffmpegPath` | `""` | 自定义本机 `ffmpeg` 路径（留空则自动探测） |
+
+---
+
+## 本地开发与打包
+
+```bash
+git clone https://github.com/guangjun5952/video-review-vscode.git
+cd video-review-vscode
+npm install
+npm run build      # 编译扩展
+npm run typecheck  # TypeScript 类型检查
+npm run package    # 打包 .vsix 安装包
+```
+
+## License
+
+[MIT](LICENSE) © Guangjun
