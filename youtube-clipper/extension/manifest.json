@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Clipper · 片段",
+  "version": "1.1.1",
+  "description": "在 YouTube 页面拖动黄色选区，预览并导出视频片段。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAup96eC+qD3pWqPQAGJ2EP3+uZCPSKjESFnEPTADgX4Tm8qjMZ/osc0uhNvM6JKdNd+UcHBLZWV4H2q5Jo8l+GWaKVpwlUT9vnyRRz/H5hPKKqxoR6uR6zTp+aw6Ujw3zBLUJ0S7YRRnfAikIoAoaNQFF1xGSewBw/MrzHx3XSVHg4FGjJ22+R61xLTYqmVLwf04BBGsq7sgsJG1us5hgHRore0XnX9dyUCEDQXxjUd5ief23c4xpN0kE5qq1e/DyShddWrjuV5rnGywImWwAgBAmpc8akJzhnoiXcguJViDmpcZ/j8jh1fS/SqJfaddkzr/Rihxj/69PJvbKGpNdUQIDAQAB",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "显示 / 收起片段工具",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "diagnostics.js",
+        "core.js",
+        "ui.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "panel.css"
+      ],
+      "matches": [
+        "https://www.youtube.com/*"
+      ]
+    }
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*"
+  ]
+}
