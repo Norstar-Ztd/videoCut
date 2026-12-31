@@ -1,0 +1,12 @@
+# CutWork keeps production projects, personal media and edits local.
+/CutWork/*
+!/CutWork/AGENTS.md
+!/CutWork/Prompts/
+
+# Keep local credentials and reproducible dependencies out of version control.
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+.venv/

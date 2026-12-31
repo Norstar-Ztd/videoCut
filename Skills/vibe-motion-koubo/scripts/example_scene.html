@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><canvas id="c" width="960" height="540"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');const FPS=30;
+window.seek=function(f){const t=f/FPS;
+ x.fillStyle='#FFF6E9';x.fillRect(0,0,960,540);
+ x.fillStyle='#1F1A17';x.font='48px sans-serif';x.fillText('frame '+f,40,80);
+ const px=480+Math.sin(t*2)*300, py=270+Math.cos(t*3)*120;
+ x.fillStyle='#009A44';x.beginPath();x.arc(px,py,60,0,7);x.fill();
+ x.fillStyle='#FFC53D';x.fillRect(40+ (f%90)*9,460,60,40);};
+window.grab=function(){return c.toDataURL('image/png');};
+window.seek(0);window.__ready=true;
+</script>
