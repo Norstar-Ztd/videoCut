@@ -1,0 +1,4 @@
+interface:
+  display_name: "MiniMax H3 B-roll 生成器"
+  short_description: "口播转写、T01–T21包装生成与时间戳自动剪辑工作流"
+  default_prompt: "Use $minimax-broll-generator to ask whether I am providing a transcript or talking-head video, create or preserve timestamps, ask for v1 simple, v2 rich, or v3 balanced prompts, match T01–T21, generate only approved no-music SFX-only shots, and automatically edit approved results onto the source video."
